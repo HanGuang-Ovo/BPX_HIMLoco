@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bpx-himloco"
+version = "0.2.0"
+description = "BPX HIMLoco for Isaac Lab and RSL-RL"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+train = ["rsl-rl-lib==2.3.3", "PyYAML", "tensorboard", "onnx"]
+deploy = ["numpy", "mujoco", "onnxruntime"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

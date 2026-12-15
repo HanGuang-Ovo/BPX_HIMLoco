@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BPX 如何盲走 · HIMLoco 工程教程</title>
+<style>
+:root{--ink:#172f36;--mute:#51696e;--teal:#036e67;--deep:#0d353b;--mint:#d8f3ea;--sand:#fff0d4;--rust:#964017;--line:#d4e3e0;--page:#f4f7f6}
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.86 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+a{color:var(--teal);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+header{background:var(--deep);color:white;border-bottom:5px solid #ecab57}
+.hero,.page{width:min(1200px,94%);margin:auto;display:grid;gap:36px}
+.hero{grid-template-columns:1.1fr 1fr;align-items:center;padding:48px 0}
+.hero img{width:100%;border-radius:18px;display:block}
+h1,h2,h3{line-height:1.35;letter-spacing:-.02em}h1{font-size:clamp(36px,5vw,64px);margin:16px 0 22px}
+h1 span{color:#80e4c8}header p{color:#d6ece8;font-size:17px}
+.kicker,.number,nav b,small,figcaption{font-size:13px;letter-spacing:.05em;font-weight:600}
+.kicker{color:#f5c080;letter-spacing:.16em}
+.page{grid-template-columns:210px minmax(0,1fr);align-items:start;padding:42px 0 65px}
+nav{position:sticky;top:28px;display:grid;gap:4px;max-height:90vh;overflow:auto}
+nav b{color:var(--mute);padding:8px 12px}
+nav a{display:block;text-decoration:none;padding:6px 12px;border-radius:6px;font-size:15px}
+nav a:hover,nav a:focus{background:var(--mint)}
+main{min-width:0}section{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,4vw,44px);margin-bottom:24px}
+h2{font-size:clamp(24px,3vw,32px);margin:7px 0 20px}h3{margin:30px 0 10px;font-size:21px}p{margin:12px 0}
+.number{color:var(--teal);text-transform:uppercase}
+pre,code,.formula,output{font-family:"DejaVu Sans Mono",monospace}
+code{font-size:.9em;background:#edf5f3;border-radius:4px;padding:2px 5px;overflow-wrap:anywhere}
+pre{color:#dbf9ee;background:#102e34;padding:18px;border-radius:10px;overflow:auto;line-height:1.75;font-size:14px}
+.formula{padding:14px 18px;color:var(--deep);background:#e6f5f0;border-radius:8px;overflow:auto;font-size:15px}
+.callout{margin:20px 0 0;padding:14px 18px;background:var(--sand);border-left:4px solid #e79939;border-radius:4px 10px 10px 4px}
+.callout strong{color:var(--rust)}.scroll{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#edf6f3;white-space:nowrap}
+.cards,.gallery,.inputs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.cards div,.lab{background:#edf6f3;padding:18px;border-radius:12px}.cards div+div{background:#fff2dd}
+.cards p{margin-bottom:0}.gallery figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+figure{margin:22px 0}figcaption,small{color:var(--mute);line-height:1.7;letter-spacing:.01em}figcaption{padding:10px 0}
+.gallery figcaption{padding:10px 14px}.gallery img{display:block;width:100%}.gallery b{font-size:16px;color:var(--ink)}
+svg{display:block;width:100%;min-width:680px;height:auto}svg text{font:15px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}svg .bold{font-weight:700;font-size:17px}svg .sub{font-size:13px;fill:var(--mute)}
+label{display:block;font-weight:600}input{width:100%;accent-color:var(--teal)}output{color:var(--teal);font-weight:bold}
+.readout{background:var(--deep);color:white;padding:14px 16px;border-radius:8px}.readout output{color:#9be5cd}
+button{cursor:pointer;font:inherit;border:1px solid var(--teal);border-radius:6px;padding:3px 14px;background:white;color:var(--teal)}
+details{border-top:1px solid var(--line);padding:14px 0}summary{font-weight:bold;cursor:pointer;color:var(--teal)}
+li{margin:7px 0}ul,ol{padding-left:1.45em}footer{text-align:center;font-size:14px;color:var(--mute)}
+@media(max-width:920px){.page{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:18px}nav{position:static;display:flex;flex-wrap:wrap}nav b{display:none}nav a{font-size:14px;background:white;padding:4px 8px}.hero{gap:22px}}
+@media(max-width:660px){.hero,.cards,.gallery,.inputs{grid-template-columns:1fr}.hero{padding:26px 0}.hero img{max-height:300px;object-fit:cover}body{font-size:15px}section{border-radius:10px}.inputs{gap:6px}}
+@media print{nav,button{display:none}.page,.hero{display:block;width:100%}header,.readout,pre{background:white;color:black}header p,h1 span,.kicker,.readout output{color:var(--ink)}header img{max-width:350px}section{border:none;padding:10px}.scroll,pre{overflow:visible}pre{white-space:pre-wrap;overflow-wrap:anywhere}svg{min-width:0}figure,table,.lab{break-inside:avoid}details>*{display:block}}
+</style>
+</head>
+<body>
+<header id="top"><div class="hero">
+<div><div class="kicker">BPX　/　ICLR 2024　/　工程实践</div>
+<h1>看不见台阶，<br><span>如何迈出下一步？</span></h1>
+<p>从一次足尖碰撞读懂 HIMLoco。沿着 BPX 的数据流，走一遍 Isaac Lab 多地形训练、策略导出和 MuJoCo 验证。</p>
+<div class="kicker">12 个关节　 ·　 50 Hz 决策　 ·　 6 帧历史</div></div>
+<img src="flat.png" alt="MuJoCo 中初始站姿的 BPX 四足机器人，银色机身、四足和棋盘地面">
+</div></header>
+<div class="page">
+<nav aria-label="教程章节"><b>阅读路线</b>
+<a href="#start">01　先跑通一轮</a><a href="#runner">01 A　训练面板</a><a href="#config">　　统一配置与调参</a><a href="#idea">02　理解盲走</a>
+<a href="#frame">03　拆开 270 个数</a><a href="#him">04　两种预测</a>
+<a href="#task">05　地形与管理器</a><a href="#ppo">06　奖励和学习</a>
+<a href="#control">07　动作与力矩</a><a href="#transfer">08　跨仿真验证</a>
+<a href="#debug">09　排查与实验</a><a href="#sources">10　对照论文</a>
+<a href="../README.md">↗　命令手册</a></nav>
+<main>
+<section id="start"><div class="number">01　/　启动</div><h2>先确认电脑真的在更新网络</h2>
+<p>从项目根目录打开终端。第一条命令做环境自检，第二条用 32 台虚拟机器人跑两轮。完整训练只需增大预算，入口相同。</p>
+<pre>cd ~/BPX_HIMLoco
+bash scripts/lab.sh scripts/train.py --headless --num-envs 20 --check
+bash scripts/lab.sh scripts/train.py --headless --num-envs 32 \
+  --profile paper --steps 24 --iterations 2 --out outputs/lesson</pre>
+<ol><li><b>启动器选环境。</b> <a href="../scripts/lab.sh">lab.sh</a> 在子进程中激活小写 <code>isaaclab</code>，加载 Kit 的库路径。<a href="../scripts/train.py">train.py</a> 先预载 Warp，再启动 AppLauncher，最后导入需要仿真器的任务。</li>
+<li><b>确认环境可用。</b> 自检会刻意让第一个机器人超时，检查动作历史和末帧，打印 <code>BPX_CHECK_OK</code>。正式训练不执行这次人为超时。</li>
+<li><b>确认学习开始。</b> 第二条命令会打印两次 <code>Learning iteration</code> 面板。打开 <code>outputs/lesson/</code>，应有参数、指标、TensorBoard 事件及 <code>model_2.pt</code>。本节目录若已使用，请在本页后续命令中一起替换名字。</li></ol>
+<div class="callout"><strong>两轮能说明什么？</strong> 每轮 32 × 24 = 768 条转移。两轮足够测试采样、反向传播和保存，但无法说明策略已经学会走路。本文所有机器人图片均由本地 MJCF 在初始姿态渲染。</div>
+</section>
+<section id="runner"><div class="number">01 A　/　Isaac Lab × 官方 RSL-RL 2.3.3</div>
+<h2>从第一帧观测到第一张训练面板</h2>
+<p>沿着箭头看一次数据流。绿色方框由 Isaac Lab 或官方 RSL-RL 负责，黄色方框是本项目为 HIMLoco 添加的适配。控制周期仍为 20 毫秒。</p>
+<figure><div class="scroll"><svg viewBox="0 0 790 216" role="img" aria-label="Isaac Lab 环境经过历史帧包装、HIM 网络生成动作，整批数据进入经验存储、PPO 更新和训练面板">
+<defs><marker id="flow_tip" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 Z" fill="#036e67"/></marker></defs>
+<g stroke="#036e67" stroke-width="2" fill="none" marker-end="url(#flow_tip)"><path d="M222 49 H282"/><path d="M504 49 H564"/><path d="M675 87 V129"/><path d="M564 168 H504"/><path d="M282 168 H222"/></g>
+<g fill="#d8f3ea"><rect x="2" y="11" width="220" height="76" rx="12"/><rect x="2" y="130" width="220" height="76" rx="12"/><rect x="284" y="130" width="220" height="76" rx="12"/></g>
+<g fill="#fff0d4"><rect x="284" y="11" width="220" height="76" rx="12"/><rect x="566" y="11" width="220" height="76" rx="12"/><rect x="566" y="130" width="220" height="76" rx="12"/></g>
+<text x="112" y="43" class="bold">① Isaac Lab</text><text x="112" y="67">策略帧 45 维，特权帧 238 维</text>
+<text x="394" y="43" class="bold">② HIMVecEnvWrapper</text><text x="394" y="67">6 帧历史，最新的在最前</text>
+<text x="676" y="43" class="bold">③ HIMActorCritic</text><text x="676" y="67">采样动作，估计当前价值</text>
+<text x="676" y="162" class="bold">④ HIMStorage</text><text x="676" y="186">保留同回合的后继帧</text>
+<text x="394" y="162" class="bold">⑤ PPO.update()</text><text x="394" y="186">每批先训练 HIM，再更新策略</text>
+<text x="112" y="162" class="bold">⑥ OnPolicyRunner.log()</text><text x="112" y="186">终端与 TensorBoard</text>
+</svg></div><figcaption>① 至 ④ 在一轮中重复 24 次，⑤ 对采样结果做多次小批更新，⑥ 每轮执行一次。图中标的是职责，实际由 OnPolicyRunner.learn() 驱动整个循环。</figcaption></figure>
+<p>打开 <a href="../src/bpx_himloco/tasks/__init__.py">任务注册表</a>，找到 <code>BPX-Velocity-Rough-HIMLoco-v0</code>。训练入口用 <code>gym.make</code> 创建机器人环境，<a href="../src/bpx_himloco/tasks/agents/rsl_rl_ppo_cfg.py">BPXHIMRunnerCfg</a> 把 YAML 参数接到 Isaac Lab 的配置类。在 <a href="../src/bpx_himloco/algorithms/him_runner.py">HIMRunner</a> 中可以看到自定义装配和对父类 log、save 的调用。采样循环本身继承自官方训练器。</p>
+<h3>读懂终端里的数字</h3>
+<p>下面节选自 24 个环境、每轮 24 步的 GPU 自检。第 2 轮结束时累计 24 × 24 × 2 = 1152 条样本。</p>
+<pre>             Learning iteration 2/2
+          Mean velocity_mse loss: 0.2570
+                  Mean swap loss: 2.7260
+                     Mean reward: 0.06
+             Mean episode length: 44.67
+           Episode_Reward/linear: 0.0244
+              Curriculum/terrain: 0.0000
+                 Total timesteps: 1152</pre>
+<div class="cards"><div><b>按回合看</b><p>Mean reward 是最近最多 100 个已结束回合的平均累计得分。44.67 步约为 0.89 秒。如果还没有机器人结束回合，这两行就暂时不会出现。</p></div>
+<div><b>按采样步看</b><p>BPX/reward 是当前轮所有样本的平均步奖励。分项 Episode_Reward 还经过 Lab 的时间归一化。每步总奖励是否截断负值由 <code>only_positive_rewards</code> 决定。面板上的分项之和不能直接当作回合总分。</p></div></div>
+<p>在 TensorBoard 搜索 <code>Train/mean_reward</code>、<code>Loss/swap</code>、<code>BPX/xy_error</code> 和 <code>Episode_Termination/fallen</code>。某轮没有新回合结束时，回合分项不会刷新。终端显示官方面板，脚本分析可继续读 <code>metrics.jsonl</code>。</p>
+<h3>检查策略的动作</h3>
+<p>用第一节产生的检查点，运行 <a href="../scripts/play.py">play.py</a>。它取高斯分布的动作均值，不加探索噪声，也不会更新权重。环境仍采用训练任务的观测噪声和域随机化。若只想走通流程，在命令末尾加 <code>--headless</code>。</p>
+<pre>bash scripts/lab.sh scripts/play.py --checkpoint outputs/lesson/model_2.pt --num-envs 16 --play-steps 500</pre>
+<p>新检查点里的 <code>model_state_dict</code> 和 <code>optimizer_state_dict</code> 分别是网络与 PPO 优化器。HIM 的 Adam、完整配置和地形等级保存在 <code>infos</code>。<a href="../src/bpx_himloco/checkpoint.py">读取函数</a> 也认识旧版格式。回放和导出只需恢复网络参数。</p>
+</section>
+<section id="config"><div class="number">01 B　/　configs/himloco.yaml</div>
+<h2>把原型数从 16 改到 64</h2>
+<p>打开 <a href="../configs/himloco.yaml">统一参数文件</a>，找到 <code>profiles</code> 下的 <code>paper</code>，把 <code>num_prototypes</code> 的值改成 64。下面是局部示意，保留其他字段和缩进。保持 <code>training.profile</code> 为 paper，避免同时改变奖励和监督目标。</p>
+<pre>profiles:
+  paper:
+    num_prototypes: 64
+  bpx:
+    num_prototypes: 32
+
+him:
+  latent_dim: 16
+  history_length: 6</pre>
+<p>这时原型矩阵从 16 × 16 变成 64 × 16。每个原型仍有 16 个数，策略输入仍为 270 维。如果将历史改成 4 帧，策略输入才会变成 4 × 45 = 180。网络、导出样例和 MuJoCo 的缓冲区都会跟随实际帧数调整。</p>
+<div class="scroll"><table><thead><tr><th>你想改变什么</th><th>查看 YAML 路径</th><th>注意事项</th></tr></thead><tbody>
+<tr><td>让速度跟踪奖励更重要</td><td>rewards.paper.weights.linear</td><td>核宽度在 rewards.paper.linear_std</td></tr>
+<tr><td>改变训练规模</td><td>training.num_envs、training.steps</td><td>两者相乘是每轮样本总数</td></tr>
+<tr><td>改变估计器学习</td><td>him.temperature、him.sinkhorn_epsilon</td><td>前者控制预测概率，后者影响软标签</td></tr>
+<tr><td>修改策略网络和优化</td><td>ppo.actor_hidden、ppo.learning_rate</td><td>隐藏层只填中间宽度</td></tr>
+<tr><td>调 PD、调地形或扰动</td><td>control、task、terrain、randomization</td><td>控制和地形几何随 ONNX 保存</td></tr>
+</tbody></table></div>
+<pre>bash scripts/lab.sh scripts/train.py --headless --config configs/himloco.yaml --iterations 2 --out outputs/k64</pre>
+<p>命令行参数优先，因此这次只新增两轮。确认终端打印的原型数为 64，再打开 <code>outputs/k64/config.yaml</code> 核对生效值。每个新检查点都自带配置。续训省略 <code>--config</code>，切换网络结构或原型数请新开实验。后文示例和交互图使用随工程提供的初始默认值。</p>
+</section>
+<section id="idea"><div class="number">02　/　原论文图 2、图 3</div><h2>盲走靠触地后的反应</h2>
+<p>想象你在暗处上楼。脚尖比预期更早碰到台阶，腿伸得更慢，身体开始前倾。即使没有看到台阶，关节的运动和身体姿态也已经改变。BPX 的编码器能记录这种变化，IMU 能感知旋转。机器人用近几帧信号和刚才发出的动作推断当前运动情况。</p>
+<p>HIM 是混合内部模型。论文将问题拆成两部分。一个分支估算能明确测量的机体速度，另一个分支把其余响应压缩成一串数字。策略结合两者，决定下一步关节目标。它没有台阶位置的直接测量，也不能保证在首次接触前预判障碍。</p>
+<figure><div class="scroll"><svg viewBox="0 0 820 346" role="img" aria-label="训练和部署数据流。历史经过源编码器产生速度与隐向量，和当前帧一起进入 Actor。特权数据只在训练分支出现。">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#367d77"/></marker></defs>
+<rect width="820" height="201" fill="#edf7f4" rx="15"/><rect y="211" width="820" height="135" fill="#fff3df" rx="15"/>
+<g fill="#fff" stroke="#7ebeb2" stroke-width="1.4">
+<rect x="18" y="78" width="134" height="78" rx="10"/><rect x="187" y="78" width="146" height="78" rx="10"/>
+<rect x="368" y="66" width="148" height="45" rx="8"/><rect x="368" y="122" width="148" height="45" rx="8"/>
+<rect x="556" y="78" width="118" height="78" rx="10"/><rect x="710" y="78" width="92" height="78" rx="10"/>
+</g><g fill="none" stroke="#367d77" stroke-width="2" marker-end="url(#arrow)">
+<path d="M152 117H187"/><path d="M333 117H350V88H368"/><path d="M333 117H350V144H368"/>
+<path d="M516 88H535V106H556"/><path d="M516 144H535V129H556"/><path d="M674 117H710"/>
+<path d="M85 78V39H615V78"/></g>
+<text x="350" y="29">当前帧 45 维直接送入策略</text>
+<text x="85" y="111" class="bold">本体历史</text><text x="85" y="136" class="sub">6 × 45</text>
+<text x="260" y="111" class="bold">源编码器</text><text x="260" y="136" class="sub">270 → 19</text>
+<text x="442" y="94">估计速度 3</text><text x="442" y="150">隐向量 16</text>
+<text x="615" y="111" class="bold">Actor</text><text x="615" y="136" class="sub">64 → 12</text>
+<text x="756" y="111" class="bold">PD</text><text x="756" y="136" class="sub">200 Hz</text>
+<text x="410" y="190" class="sub">绿色区域是推理时保留的计算</text>
+<text x="410" y="239" class="bold">只在训练使用</text>
+<g fill="#fff" stroke="#e5b575"><rect x="19" y="253" width="224" height="74" rx="9"/><rect x="258" y="253" width="300" height="74" rx="9"/><rect x="574" y="253" width="228" height="74" rx="9"/></g>
+<text x="131" y="282">真实速度 → 均方误差</text><text x="131" y="307" class="sub">监督显式分支</text>
+<text x="408" y="282">下一帧 → 目标编码器 → 交换损失</text><text x="408" y="307" class="sub">学习隐式响应</text>
+<text x="688" y="282">特权观测 → Critic</text><text x="688" y="307" class="sub">估计回报，辅助 PPO 更新</text></svg></div>
+<figcaption>图 1　按本工程重绘的训练与推理路径。上半部分能独立运行。下半部分提供学习信号，部署时没有连接到机器人的观测端口。</figcaption></figure>
+<div class="cards"><div><b>策略在运行时能读什么</b><p>速度指令、陀螺仪、重力方向、12 个关节的位置和速度、上一轮的动作。即使在有楼梯的场景里，输入仍然只有这些。</p></div><div><b>仿真器还知道什么</b><p>真线速度、施加的外力、脚下附近 187 个高度点。它们可用于监督、评分和价值估计。使用测高器训练并不意味着部署需要测高器。</p></div></div>
+</section>
+<section id="frame"><div class="number">03　/　contract.py · observations.py · history.push</div><h2>沿着一帧数据追踪 20 毫秒</h2>
+<p>假设机器人的目标是向前 0.5 m/s，身体水平，关节都在默认角度，上一帧没有动作。忽略训练噪声，前 9 个数应为 <code>[1,0,0, 0,0,0, 0,0,-1]</code>。第一个 1 来自指令乘 2。最后一个 −1 表示机体系的重力朝下。</p>
+<div class="scroll"><table><thead><tr><th>范围</th><th>看到了什么</th><th>进入网络前</th><th>踩到台阶时的线索</th></tr></thead><tbody>
+<tr><td>0–2</td><td>期望速度</td><td>× [2,2,0.25]</td><td>希望怎样走</td></tr>
+<tr><td>3–5</td><td>机体角速度</td><td>× 0.25</td><td>身体向前旋转多快</td></tr>
+<tr><td>6–8</td><td>机体中的重力方向</td><td>单位向量</td><td>是否开始倾斜</td></tr>
+<tr><td>9–20</td><td>关节位置</td><td>减掉默认角</td><td>腿实际弯了多少</td></tr>
+<tr><td>21–32</td><td>关节速度</td><td>× 0.05</td><td>是否突然停住</td></tr>
+<tr><td>33–44</td><td>上一动作</td><td>限幅后、乘 0.5 前</td><td>刚才要求腿怎样运动</td></tr>
+</tbody></table></div>
+<h3>动手推一帧</h3>
+<p>点击下面的按钮，观察最旧样本怎样离开历史。每个方格都装着上述完整的 45 个数。历史从左到右依次变旧。</p>
+<div class="lab"><div class="scroll"><svg viewBox="0 0 780 111" role="img" aria-label="六帧滚动历史缓冲">
+<g fill="#fff" stroke="#96bdb6"><rect width="118" height="60" y="8" x="4" rx="8" fill="#9bdfce"/><rect width="118" height="60" y="8" x="134" rx="8"/><rect width="118" height="60" y="8" x="264" rx="8"/><rect width="118" height="60" y="8" x="394" rx="8"/><rect width="118" height="60" y="8" x="524" rx="8"/><rect width="118" height="60" y="8" x="654" rx="8"/></g>
+<g id="frames"><text y="45" x="63">帧 0</text><text y="45" x="193">补零</text><text y="45" x="323">补零</text><text y="45" x="453">补零</text><text y="45" x="583">补零</text><text y="45" x="713">补零</text></g>
+<text class="sub" y="94" x="63">0:45</text><text class="sub" y="94" x="193">45:90</text><text class="sub" y="94" x="323">90:135</text><text class="sub" y="94" x="453">135:180</text><text class="sub" y="94" x="583">180:225</text><text class="sub" y="94" x="713">225:270</text></svg></div>
+<button id="step">推入下一帧</button> <button id="reset">回合重置</button>　<output id="elapsed" aria-live="polite">0 ms</output></div>
+<p>六次采样占六个控制周期，最新点与最旧点之间只有五个间隔，即 100 ms。若把六帧角速度放在一起，再接六帧重力，虽然仍有 270 个数，网络读到的内容已经错位。本工程在 <a href="../src/bpx_himloco/algorithms/history.py">push()</a> 和 <a href="../src/bpx_himloco/sim2sim/mujoco_runner.py">Robot.observe()</a> 中按整帧滑动。</p>
+</section>
+<section id="him"><div class="number">04　/　论文式 (1)–(2) · him_estimator.py</div><h2>一次经历，两个学习目标</h2>
+<h3>显式分支能直接批改</h3><p>源编码器把 270 个数压缩为 19 个。前三个预测机体系的三轴线速度。默认配置用当前时刻的速度真值监督。比如真实前进速度 0.4 m/s、估计 0.3 m/s，乘训练尺度 2 后，前进分量贡献的平方误差为 (0.8 − 0.6)² = 0.04。最终还要对三个轴和整个批次取平均。</p>
+<h3>隐式分支怎样获得标签</h3><p>剩余 16 个数先归一化。论文希望这段历史能预测下一刻身体的响应，但没有为每种响应起名字。训练时先让另一个网络读到真实发生的下一帧，再让两边各自判断“与哪些典型响应相像”。这些典型向量就是可学习的原型。</p>
+<figure><div class="scroll"><svg viewBox="0 0 790 245" role="img" aria-label="源分支和目标分支对同一组原型评分，两边交换软标签训练">
+<rect width="790" height="245" rx="14" fill="#f3f7f6"/>
+<g fill="#d7f3e9"><rect x="18" y="22" width="178" height="74" rx="8"/><rect x="245" y="22" width="225" height="74" rx="8"/></g>
+<g fill="#ffe8c6"><rect x="18" y="149" width="178" height="74" rx="8"/><rect x="245" y="149" width="225" height="74" rx="8"/></g>
+<rect x="588" y="22" width="184" height="74" fill="white" stroke="#7ebeb2" rx="8"/><rect x="588" y="149" width="184" height="74" fill="white" stroke="#d6ad64" rx="8"/>
+<g stroke="#367d77" stroke-width="2" fill="none" marker-end="url(#arrow)"><path d="M196 59H245"/><path d="M196 186H245"/><path d="M470 59C520 59 540 186 588 186"/><path d="M470 186C520 186 540 59 588 59"/></g>
+<text class="bold" x="107" y="52">源编码器</text><text class="sub" x="107" y="76">六帧历史 → zₛ</text>
+<text class="bold" x="107" y="179">目标编码器</text><text class="sub" x="107" y="203">实际后继帧 → zₜ</text>
+<text x="357" y="51">与共享原型点积</text><text x="357" y="76">预测 pₛ　软标签 qₛ</text>
+<text x="357" y="178">与共享原型点积</text><text x="357" y="203">预测 pₜ　软标签 qₜ</text>
+<text x="680" y="52">用 qₜ 教 pₛ</text><text class="sub" x="680" y="77">更新历史分支</text>
+<text x="680" y="179">用 qₛ 教 pₜ</text><text class="sub" x="680" y="204">更新目标分支</text>
+<text class="sub" x="246" y="127">交换标签时停止梯度，两个网络都学习</text>
+</svg></div><figcaption>图 2　对照 HIM.losses()。原型由两个编码器共享，图中交叉的箭头只传递软标签。目标编码器不会出现在 ONNX 中。</figcaption></figure>
+<ol><li><b>比较方向。</b> 用单位向量与每个归一化原型做点积。分数越高，方向越接近。预测概率 p 由分数除以 3 后做 softmax 得到。</li>
+<li><b>防止一种答案包打天下。</b> <code>assignments()</code> 先将分数除以 0.05 再取指数。接着在批次上平衡各原型的总分配量，再让每个样本的权重和为 1，反复三轮。这就是这里使用的 Sinkhorn-Knopp。它鼓励一批样本使用多个原型，单个样本仍可偏向少数几个。</li>
+<li><b>交换打分。</b> 如果后继帧给三个原型的软标签是 [0.8, 0.15, 0.05]，历史分支就应该给第一个原型较高概率，反过来也一样。这个三原型例子只帮助理解，默认实际有 16 个。</li></ol>
+<div class="formula">L交换 = −½ · 批次平均 [ qₜ · log pₛ + qₛ · log pₜ ]<br>L总 = 速度均方误差 + L交换</div>
+<p>标签 q 停止梯度，p 保留梯度。两侧的网络都通过各自的预测项更新。<code>HIMActorCritic.forward()</code> 在使用 HIM 时关闭梯度，所以 PPO 更新 Actor 时不会顺便重写估计器。原型没有“楼梯”“碎石”这样的人工分类标签，单个隐变量也没有预设的物理单位。</p>
+</section>
+<section id="task"><div class="number">05　/　Isaac Lab · rough_env_cfg.py</div><h2>六类地形怎样进入训练</h2>
+<p>在 <a href="../src/bpx_himloco/tasks/rough_env_cfg.py">BPXRoughEnvCfg</a> 里，<a href="../src/bpx_himloco/tasks/scene.py">场景</a>提供地面、机器人、接触传感器和向下测高的射线。不同管理器分别负责“让它做什么”“能看到什么”“做得怎样”。你可以单独替换奖励组，其他管理器和物理引擎照常工作。</p>
+<div class="scroll"><table><thead><tr><th>配置 / 管理器</th><th>本任务负责的事</th><th>从哪里改起</th></tr></thead><tbody>
+<tr><td>CommandsCfg</td><td>抽前进、侧移、偏航指令，20% 站立</td><td>task.vx、task.standing_probability</td></tr>
+<tr><td>ActionsCfg</td><td>给指定顺序的 12 个关节下发位置目标</td><td>JOINTS、control.action_scale</td></tr>
+<tr><td><a href="../src/bpx_himloco/tasks/mdp/observations.py">ObservationsCfg</a></td><td>分开带噪的策略帧和干净的特权帧</td><td>Frame、Privileged</td></tr>
+<tr><td><a href="../src/bpx_himloco/tasks/mdp/events.py">EventCfg</a></td><td>启动时随机化材料和增益，重置初姿，行走中推扰</td><td>startup、reset、interval</td></tr>
+<tr><td>TerminationsCfg</td><td>20 s 超时、机身撞地、倾斜超过 0.5 rad</td><td>timeout、body_hit、fallen</td></tr>
+<tr><td><a href="../src/bpx_himloco/tasks/mdp/rewards.py">RewardsCfg</a></td><td>按动作和物理状态计算即时得分</td><td>training.reward_profile 选方案，weights 调权重</td></tr>
+<tr><td><a href="../src/bpx_himloco/tasks/mdp/curriculum.py">CurriculumCfg</a></td><td>回合结束时决定下一块地形难度</td><td>adjust_level()</td></tr></tbody></table></div>
+<h3>先看一遍地面</h3>
+<p>下面用 MuJoCo 的直道展示几何形状，图片难度设为 0.65。图注中的范围和占比指 Isaac Lab 的训练配置。训练地图以中心平台为出生点，机器人可以从任意朝向出发。MuJoCo 中障碍沿世界坐标 +X 布置，便于反复检查同一步。</p>
+<div class="gallery">
+<figure><img src="rough.png" alt="BPX 面前的密集小幅随机起伏"><figcaption><b>01　随机起伏 · 20%</b><br>高度 1–6 cm。观察落脚后身体的细小晃动。这种 Lab 高度场的噪声范围固定。</figcaption></figure>
+<figure><img src="boxes.png" alt="BPX 前方不同高度的块状网格"><figcaption><b>02　方块 · 20%</b><br>网格宽 45 cm，高度参数 3–12 cm。相邻脚可能落在不同高度。</figcaption></figure>
+<figure><img src="stairs.png" alt="BPX 前方上行楼梯"><figcaption><b>03　正向阶梯 · 20%</b><br>台阶高 3–15 cm，踏面深 15 cm。关注摆动足会不会撞上立面。</figcaption></figure>
+<figure><img src="downstairs.png" alt="BPX 从平台准备下楼"><figcaption><b>04　反向阶梯 · 20%</b><br>同样的踏面与级高，落差方向相反。看落脚后机身是否突然前倾。</figcaption></figure>
+<figure><img src="slope.png" alt="BPX 前方连续上坡"><figcaption><b>05　正向坡面 · 10%</b><br>坡度比 0–0.4。水平走 1 m 最多升高约 40 cm，约为 21.8°。</figcaption></figure>
+<figure><img src="downhill.png" alt="BPX 前方连续下坡"><figcaption><b>06　反向坡面 · 10%</b><br>反向坡面改变支撑角度。注意制动时的打滑和身体俯仰。</figcaption></figure>
+</div>
+<h3>一次升降级计算</h3>
+<p>训练地图有 10 行、10 列，每块 8 m 见方。列决定地形家族，行号从 0 到 9。每步将实际平面速度投影到机体系指令方向，逆行扣减，超速只计到指令速度。乘以步长再累加，就得到<b>有效行程</b>。即使转弯回到起点，之前走过的路仍然有效。站立、原地旋转和平移指令不超过 0.1 m/s 的回合保级。</p>
+<p>例如指令 0.6 m/s，走满 20 s 期望路程为 12 m。有效行程只有 4.2 m 时，因不足 6 m 而降级。摔倒或躯干触地也会降级。升级需正常走满回合，有效行程达到期望的一半且超过 4 m，曾走出出生平台，并且平均平面速度误差不超过 0.25 m/s、平均偏航角速度绝对误差不超过 0.30 rad/s。其他情况保级，到顶后再升级由 Lab 随机分配行。</p>
+<p>在 TensorBoard 对照 <code>BPX/terrain_up_rate</code>、<code>BPX/terrain_down_rate</code> 和 <code>BPX/terrain_platform_hold_rate</code>。它们分别显示触发升级、触发降级和仅因没走出平台而保级的比例。没有合格回合时跳过这三个指标。</p>
+<div class="callout"><strong>改变地形时留意两处。</strong> 地形尺寸与占比在 YAML 的 <code>terrain</code> 中调整。训练由 <a href="../src/bpx_himloco/tasks/terrain.py"><code>make_terrain_generator()</code></a> 构造，MuJoCo 的 <code>make_model()</code> 从新导出的模型中读取对应几何范围。正反金字塔描述的是地形形状，从中心出发的实际上、下行方向还与出生点和朝向有关。不要仅按名字判断爬坡成功。</div>
+</section>
+<section id="ppo"><div class="number">06　/　表 5 · him_ppo.py · him_runner.py</div><h2>一轮训练里，谁从什么信号学习</h2>
+<p>先采集一段经历。Actor 从高斯分布采样 12 个动作，保存动作及旧策略概率。Critic 用特权信息评估当前局面。执行动作后，保存奖励、是否终止、真正的后继状态。默认每台收集 50 步，即 1 s。跨轮次保留没结束的回合历史。</p>
+<h3>两个开关分别控制什么</h3>
+<div class="cards"><div><b>算法看 training.profile</b><p>选择 paper 或 bpx 会改变速度标签、后继观测切片、损失归约和算法预设。想只研究原型数，就保持算法不变，单改 num_prototypes。</p></div>
+<div><b>奖励看 training.reward_profile</b><p>auto 跟随算法。固定为 bpx 后，即使算法选 paper，机器人也会按 bpx 的权重得分。两套奖励都在 <a href="../src/bpx_himloco/tasks/mdp/rewards.py">rewards.py</a> 中计算。</p></div></div>
+<pre>bash scripts/lab.sh scripts/train.py --headless --num-envs 20 --check \
+  --profile paper --reward-profile bpx</pre>
+<p>用原始配置运行，你会看到算法 paper、奖励 bpx、16 个原型和 11 个生效奖励。沿着 <a href="../configs/himloco.yaml">rewards.bpx.weights</a> → <a href="../src/bpx_himloco/tasks/rough_env_cfg.py">BPXRoughEnvCfg</a> → <a href="../src/bpx_himloco/tasks/mdp/rewards.py">make_rewards()</a> 查看，权重为零的项在创建管理器前就被关闭了。两套都列出 15 项，方便你逐个比较。</p>
+<div class="scroll"><table><thead><tr><th>默认启用</th><th>在 weights 里找这些名字</th><th>希望机器人做到什么</th></tr></thead><tbody>
+<tr><td>两套都有</td><td>linear、yaw、vertical、wobble、tilt、acceleration、action_rate</td><td>跟随速度和转向，减少躯干晃动、关节加速度和动作突变</td></tr>
+<tr><td>仅 paper</td><td>power、height、clearance、smoothness</td><td>控制机械功率，保持机身和摆动足高度，让动作变化更平滑</td></tr>
+<tr><td>仅 bpx</td><td>effort、limits、idle、air_time</td><td>减小关节力矩、避免越限、停下时回到默认姿态、行走时适当抬脚</td></tr>
+</tbody></table></div>
+<div class="callout"><strong>动手试一次</strong>　只给 paper 增加滞空奖励。把 <code>rewards.paper.weights.air_time</code> 改为 0.2，保留 <code>rewards.paper.air_time_s</code> 为 0.3。用上面的自检命令，把最后的 <code>--reward-profile bpx</code> 换成 <code>--reward-profile paper</code>，会看到 12 项生效。运动时若一只脚滞空 0.4 秒后着地，它在这一步贡献 (0.4 − 0.3) × 0.2 × 0.02 = 0.0004。只有首次触地时结算。把权重改回 0 就能关闭该项。</div>
+<p>旧 YAML 和带完整配置的旧检查点会自动转换，原文件保持不变。旧版写在 profiles 内的奖励权重现在统一放在 rewards 下对应方案的 weights 中。</p>
+<h3>把奖励换算成一步的得分</h3>
+<p>按 paper 的默认参数，线速度跟踪项为 exp(−平面速度误差² / 0.25)。若只差 0.5 m/s，得到 exp(−1) ≈ 0.368。假设偏航完全正确，另得 0.5。只看这两项，乘 0.02 s 后本步约得 0.0174。计入全部惩罚后，<code>rewards.paper.only_positive_rewards</code> 默认为 <code>false</code>，允许步总奖励为负。<code>rewards.bpx.only_positive_rewards</code> 默认为 <code>true</code>，将负的步总奖励截为 0。旧检查点缺少该开关时沿用截断行为。</p>
+<div class="scroll"><table><thead><tr><th>学什么</th><th>默认项与权重</th><th>为什么这样做</th></tr></thead><tbody>
+<tr><td>跟指令</td><td>linear +1，yaw +0.5</td><td>速度与转向误差越小越好</td></tr>
+<tr><td>稳住躯干</td><td>vertical −2，wobble −0.05，tilt −0.2</td><td>减少弹跳、翻滚和俯仰</td></tr>
+<tr><td>减轻冲击与耗能</td><td>acceleration −2.5×10⁻⁷，power −2×10⁻⁵</td><td>关节加速度和机械功率的原始量级很大</td></tr>
+<tr><td>保持高度</td><td>height −1，clearance −0.01</td><td>机身离地目标 0.42 m，摆动足相对机身目标 −0.32 m</td></tr>
+<tr><td>平滑动作</td><td>action_rate −0.01，smoothness −0.01</td><td>分别惩罚相邻动作的变化和变化量的突变</td></tr></tbody></table></div>
+<p>BPX 的高度目标来自工程尺度。机身高度用附近测高点的均值作地面参考，遇到台阶边缘可能与正下方地面不同。足尖高度根据机体系位置计算，摆动越快，偏离目标的代价越明显。这些真值只参与训练。</p>
+<h3>自动重置最容易出错</h3>
+<div class="cards"><div><b>第 1000 步，时间到了</b><p>若仍站稳，回合因时间上限而中断。用旧回合最后一帧的 V 估算后续收益。不要让新回合奖励接着往前传。</p></div><div><b>第 37 步，机身触地</b><p>真实任务失败，未来价值计为零。HIM 仍可学习导致触地的这次响应。新的出生姿态不能与之前跌倒的历史配成一对。</p></div></div>
+<p>Lab 会在返回观测前自动复位。<code>BPXEnv._reset_idx()</code> 提前抓取旧末帧。<a href="../src/bpx_himloco/algorithms/him_ppo.py">HIMPPO.process_env_step()</a> 把旧末帧写入后继标签。若仅因超时结束，就在本步用于训练的奖励上加一次 γV(末帧)。这样交给官方 <code>RolloutStorage.compute_returns()</code> 后，done 会切断跨回合的递推，超时的未来价值仍能算进去。<a href="../src/bpx_himloco/tasks/vec_env.py">包装器</a>同时给下一回合清空旧历史。</p>
+<div class="formula">δₜ = rₜ + 0.99 × (1 − 真终止) × V末帧 − V当前<br>Aₜ = δₜ + 0.99 × 0.95 × (1 − 回合结束) × Aₜ₊₁</div>
+<h3>再用这批数据更新网络</h3>
+<p>优势 A 表示这次动作比预期好多少。PPO 计算新旧策略给同一个动作的概率比 r。若优势为正，希望这个动作更常发生。例如 r 已从 1 升到 1.5，裁剪项只按 1.2 给这次正优势计分。实际目标取裁剪前后的较小值，负优势时方向也会随之改变。</p>
+<p>每个小批次先用独立 Adam 更新 HIM，再固定它的梯度更新 Actor 和 Critic。Critic 的目标来自未标准化的优势加旧价值。Actor 用标准化优势，熵项鼓励探索。新旧策略的 KL 超过 0.02 时降低学习率，介于 0 和 0.005 时提高。第一轮小批次的 KL 可能很大，要看后续趋势。</p>
+<pre>bash scripts/lab.sh scripts/train.py --headless --profile paper \
+  --num-envs 512 --steps 24 --iterations 3000 --save-every 100
+# 另开终端，浏览器打开 http://127.0.0.1:6006
+bash scripts/lab.sh -m tensorboard.main --logdir outputs --host 127.0.0.1</pre>
+<p>先看 <code>fall_rate</code> 是否下降，再看 <code>xy_error</code> 和 <code>terrain</code>。少摔却不跟速度，可能只是站住了。<code>velocity_mse</code> 和 <code>swap</code> 描述估计器学习，不能单独证明能过台阶。对均匀分布，默认交换损失约为 ln(16) ≈ 2.773，bpx 的量级约为 ln(32)/32 ≈ 0.108。两者不能直接比大小。</p>
+</section>
+<section id="control"><div class="number">07　/　contract.py · Robot.advance</div><h2>网络输出 0.4，膝关节会怎样动？</h2>
+<p>拿左前膝关节举例。默认角 −1.4 rad，动作 0.4 表示加 0.2 rad，所以目标为 −1.2 rad。执行器每 5 ms 读一次当前位置和速度。目标保持 4 个物理步，力矩会跟着实际状态变化。</p>
+<div class="lab">
+<div class="inputs">
+<label>策略动作 a　<output id="aValue">0.40</output><input type="range" id="a" min="-5" max="5" step=".05" value=".4"></label>
+<label>实测膝角 q　<output id="qValue">−1.40</output> rad<input type="range" id="q" min="-2.6" max="-.5" step=".01" value="-1.4"></label>
+<label>关节速度 dq　<output id="dqValue">0.00</output> rad/s<input type="range" id="dq" min="-15" max="15" step=".1" value="0"></label>
+<div><button id="nominal">恢复算例</button><br><small>仅展示名义 PD 公式。训练端还会随机化增益和延迟。</small></div></div>
+<div class="readout" aria-live="polite">目标角 <output id="target">−1.20</output> rad　原始力矩 <output id="raw">10.00</output> N·m<br>限幅后 <output id="torque">10.00</output> N·m　<output id="saturation">未饱和</output></div></div>
+<div class="formula">q* = −1.4 + 0.5 × a<br>τ = clip(50 × (q* − q) − 1.2 × dq, −30, 30)</div>
+<p>试着保持膝角和速度初值，把动作调到 2。原始力矩升到 50 N·m，但送给电机模型的只有 30 N·m。再把速度向正方向滑动，阻尼项会抵消部分力矩。公式没有限制示例滑块的目标角到机械可达范围，仿真关节还受自身限位约束。</p>
+<h3>先核对顺序，再谈调参</h3>
+<pre>策略位置      0   1   2   3  |  4   5   6   7  |  8   9  10  11
+关节组      髋外展            | 髋俯仰            | 膝关节
+腿的顺序     FL  FR  HL  HR  | FL  FR  HL  HR  | FL  FR  HL  HR
+MJCF 电机    0   3   6   9  |  1   4   7  10  |  2   5   8  11</pre>
+<p>FL、FR、HL、HR 分别指左前、右前、左后、右后。左前膝在策略中是第 8 号，在 MJCF 中是第 2 号，均从零开始编号。<code>Robot</code> 通过名字拿到关节位置、速度与电机地址。直接复制整个数组会把关节控制错位。</p>
+</section>
+<section id="transfer"><div class="number">08　/　export.py · mujoco_runner.py</div><h2>跨过两个仿真器之间的差异</h2>
+<p>使用第 1 节的检查点。导出器将源编码器和 Actor 打包，推理直接取动作均值。目标编码器、原型、价值网络、探索噪声都留在训练端。另存的 NPZ 有八组测试输入和对应动作，供另一个 Python 环境复算。</p>
+<pre>bash scripts/lab.sh scripts/export.py outputs/lesson/model_2.pt
+conda run -n bpx-sim2sim python -m bpx_him.sim2sim \
+  outputs/lesson/model_2.onnx --verify --terrain flat --command 0 0 0 --seconds 3 --direct-policy --no-realtime
+# 下例用于拿到具备直行能力的权重之后，需桌面环境；默认趴姿自动起身后行走，可加 --gamepad 用手柄控制
+conda run -n bpx-sim2sim python -m bpx_him.sim2sim \
+  outputs/lesson/model_2.onnx --terrain stairs --difficulty 0.2 \
+  --command 0.5 0 0 --seconds 12 --viewer</pre>
+<p>默认启用与 DreamWaQ 相同的起身/行走状态机，并可用手柄控制（左摇杆前后/横移、右摇杆转向，RB 起身）。<code>--direct-policy</code> 跳过起身直接站立执行策略；默认按实时限速，加 <code>--no-realtime</code> 可尽快跑完。窗口版会跟随机器人。算例权重只够测试接口，正式评测要换成自己的训练产物。使用相同的速度指令和难度，保持测试条件可比。</p>
+<div class="scroll"><table><thead><tr><th>检查</th><th>本机实际结果</th><th>能得出的结论</th></tr></thead><tbody>
+<tr><td>官方训练器，paper，24 环境，2 轮</td><td>第 2 轮 velocity_mse ≈ 0.257，swap ≈ 2.726</td><td>能完成前向、更新与保存</td></tr>
+<tr><td>PyTorch → ONNX Runtime</td><td>最大动作差约 1.79 × 10⁻⁷</td><td>这 8 组输入的网络输出相符</td></tr>
+<tr><td>平地，0.5 m/s，3 s</td><td>末端 X ≈ −0.220 m，vx RMSE ≈ 0.595 m/s</td><td>尚未学会直行，未到达 1 m 外的障碍</td></tr>
+<tr><td>另六种地形</td><td>均能构建并执行 3 s 无窗口闭环</td><td>场景和控制循环可运行，无法推断通过率</td></tr>
+</tbody></table></div>
+<p>观察 <code>status</code> 和 <code>x_m</code>。<code>completed</code> 表示仿真时间走完。对普通直行，要确认机器人的脚真的踩上并走过了目标地形。<code>tilt_limit</code> 表示机身超过 0.5 rad 的倾角限制。这里的终止规则和 Lab 的机身接触判据有差别，统计成功率前要统一定义。</p>
+<div class="callout"><strong>坐标系陷阱。</strong> MuJoCo 自由关节前三项速度是世界系平移，后三项角速度已是机体系。重力方向由机身旋转矩阵第三行取负得到。真实平移速度经过转换后仅供评分，改动它不应改变当前策略观测。<a href="../tests/test_mujoco.py">自动测试</a>专门检查这件事。</div>
+</section>
+<section id="debug"><div class="number">09　/　检查清单</div><h2>从现象反查工程</h2>
+<details open><summary>能导出，机器人却站在原地</summary><p>先弄清检查点来自第几轮。用平地分别给 [0,0,0] 和 [0.5,0,0]，记录末端 X 和 vx 误差。看动作是否随指令改变。若日志显示每步奖励很少、地形等级为零，继续检查跟踪表现和探索大小。不要直接把台阶变矮来证明策略成功。</p></details>
+<details><summary>刚启动便抖动，或者腿向奇怪的方向弯</summary><p>检查初始姿态时的重力应接近 [0,0,−1]，相对角度接近零。确认上一动作是限幅后的网络动作，绝不能回填力矩或绝对目标角。然后检查策略帧率 50 Hz、PD 频率 200 Hz 和关节映射。用 <code>--verify</code> 可排除部分网络转换问题。</p></details>
+<details><summary>换环境后 import torch、warp 或 omni 失败</summary><p>训练命令交给 lab.sh。检查 <code>BPX_ISAACSIM_ROOT</code> 和 <code>BPX_WARP_DIR</code>。本机兼容包可从相邻 DreamWaQ 目录只读复用。将工程移走时按 README 在本地配置 1.8.1。MuJoCo 在独立终端运行，避免混入 Kit 的依赖。</p></details>
+<details><summary>怎样从上一轮接着训练</summary><pre>bash scripts/lab.sh scripts/train.py --headless --profile paper \
+  --num-envs 32 --resume outputs/lesson/model_2.pt \
+  --iterations 100 --out outputs/lesson_more</pre><p>最终轮号是 102。两个优化器和网络会恢复，环境数量不变还会恢复地形行号。仿真回合重新开始，历史从零填充。续训沿用断点中的算法和奖励。更换方案请新开实验。</p></details>
+<h3>建议做的对照实验</h3>
+<p>以同一版本模型和地形种子，先测平地站立、前进、侧移，再测低台阶、方块和坡面。每次记录训练步数、指令、随机种子、存活时间、位移、三个方向的 RMSE 和是否走过障碍。多次重复后再看均值。若要研究原型个数，只改变 <code>profiles.paper.num_prototypes</code> 的值并重新训练，不能直接把两个 profile 之间的差异归因于原型数。</p>
+</section>
+<section id="sources"><div class="number">10　/　阅读索引</div><h2>论文、公开实现和 BPX 选择</h2>
+<p>先读 Long 等人在 ICLR 2024 发表的 <a href="https://arxiv.org/abs/2312.11460">Hybrid Internal Model: Learning Agile Legged Locomotion with Simulated Robot Response</a>。以下页码按 PDF 计。本文所有图解和例子均针对当前工程。</p>
+<div class="scroll"><table><thead><tr><th>原文与公开实现</th><th>工程位置</th><th>需要分清的选择</th></tr></thead><tbody>
+<tr><td><a href="https://arxiv.org/pdf/2312.11460#page=4">第 4–5 页，图 2、图 3 和式 (2)</a></td><td><a href="../src/bpx_himloco/modules/him_estimator.py">HIM</a>、<a href="../src/bpx_himloco/modules/actor_critic.py">HIMActorCritic</a></td><td>正文按当前速度和后继本体解释。paper 用干净后继帧，bpx 采用作者代码的后继速度和 3:48 切片。</td></tr>
+<tr><td><a href="https://arxiv.org/pdf/2312.11460#page=13">附录 A.1–A.2，表 5、6</a></td><td><a href="../src/bpx_himloco/tasks/mdp/rewards.py">RewardsCfg</a>、<a href="../src/bpx_himloco/tasks/mdp/events.py">EventCfg</a></td><td>默认使用表 5 的权重。机身高度、增益、材料、延迟按 BPX 处理，没有照搬全部质量与质心随机化。</td></tr>
+<tr><td><a href="https://arxiv.org/pdf/2312.11460#page=14">附录 A.3–A.4，表 7</a></td><td>地形生成器、<a href="../src/bpx_himloco/algorithms/him_ppo.py">PPO</a></td><td>沿用 10 级和默认 16 个原型。论文的 4096 × 200 采样量在当前 YAML 中改为 2048 × 50。地形尺寸、类型占比来自 BPX_DreamWaQ。</td></tr>
+<tr><td><a href="https://github.com/InternRobotics/HIMLoco/blob/main/rsl_rl/rsl_rl/modules/him_estimator.py">作者估计器</a> · <a href="https://github.com/InternRobotics/HIMLoco/blob/main/legged_gym/legged_gym/envs/base/legged_robot.py">观测拼接</a></td><td>HIM.losses、assignments</td><td>作者默认 32 个原型。两个 profile 都用温度 3、Sinkhorn 参数 0.05、3 次迭代。bpx 的损失对原型维也取平均。</td></tr>
+<tr><td><a href="https://github.com/InternRobotics/HIMLoco/blob/main/rsl_rl/rsl_rl/algorithms/him_ppo.py">作者 PPO</a> · <a href="https://github.com/InternRobotics/HIMLoco/blob/main/legged_gym/legged_gym/envs/base/legged_robot_config.py">基础配置</a></td><td>RolloutStorage、<a href="../src/bpx_himloco/algorithms/him_runner.py">HIMRunner</a></td><td>沿用独立的估计器优化。适配 Lab 自动复位，单独保存旧末帧，用于后继标签和超时自举。</td></tr>
+</tbody></table></div>
+<p>回到 <a href="../README.md">README</a> 查看版本、命令及参数表。模型资源与参考代码的归属见 <a href="../THIRD_PARTY_NOTICES.md">来源说明</a>。页面离线可读，外部文献链接需要联网。</p></section>
+<footer>BPX HIMLoco　·　工程教程　　<a href="#top">返回顶部 ↑</a></footer></main></div>
+<script>
+const byId = id => document.getElementById(id);
+let frameIndex = 0;
+function drawHistory() {
+  Array.from(byId('frames').children).forEach((node, i) => {
+    node.textContent = i > frameIndex ? '补零' : '帧 ' + (frameIndex - i);
+  });
+  byId('elapsed').textContent = frameIndex * 20 + ' ms';
+}
+byId('step').onclick = () => { frameIndex++; drawHistory(); };
+byId('reset').onclick = () => { frameIndex = 0; drawHistory(); };
+function updatePD() {
+  const [a, q, dq] = ['a','q','dq'].map(id => {
+    const v = Number(byId(id).value);
+    byId(id + 'Value').textContent = v.toFixed(2);
+    return v;
+  });
+  const target = -1.4 + 0.5 * a;
+  const raw = 50 * (target - q) - 1.2 * dq;
+  byId('target').textContent = target.toFixed(2);
+  byId('raw').textContent = raw.toFixed(2);
+  byId('torque').textContent = Math.max(-30, Math.min(30, raw)).toFixed(2);
+  byId('saturation').textContent = Math.abs(raw) > 30 ? '已饱和' : '未饱和';
+}
+document.querySelectorAll('input').forEach(element => element.oninput = updatePD);
+byId('nominal').onclick = () => {
+  byId('a').value = 0.4;
+  byId('q').value = -1.4;
+  byId('dq').value = 0;
+  updatePD();
+};
+drawHistory();
+updatePD();
+</script></body></html>
