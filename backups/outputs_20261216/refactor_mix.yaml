@@ -1,0 +1,193 @@
+training:
+  profile: paper
+  reward_profile: auto
+  num_envs: 512
+  steps: 24
+  iterations: 3000
+  save_every: 100
+  seed: 42
+profiles:
+  paper:
+    num_prototypes: 16
+    init_noise_std: 0.45
+    max_grad_norm: 10.0
+  bpx:
+    num_prototypes: 32
+    init_noise_std: 1.0
+    max_grad_norm: 1.0
+rewards:
+  paper:
+    linear_std: 0.5
+    yaw_std: 0.5
+    target_height: 0.42
+    foot_height: -0.32
+    air_time_s: 0.3
+    weights:
+      linear: 1.0
+      yaw: 0.5
+      vertical: -2.0
+      wobble: -0.05
+      tilt: -0.2
+      effort: 0.0
+      acceleration: -2.5e-07
+      power: -2.0e-05
+      height: -1.0
+      clearance: -0.01
+      action_rate: -0.01
+      smoothness: -0.01
+      limits: 0.0
+      idle: 0.0
+      air_time: 0.0
+  bpx:
+    linear_std: 0.4
+    yaw_std: 0.4
+    target_height: 0.42
+    foot_height: -0.32
+    air_time_s: 0.3
+    weights:
+      linear: 2.0
+      yaw: 1.5
+      vertical: -2.0
+      wobble: -0.05
+      tilt: -0.75
+      effort: -0.0001
+      acceleration: -2.5e-07
+      power: -2.0e-05
+      height: -1.0
+      clearance: -0.01
+      action_rate: -0.01
+      smoothness: -0.01
+      limits: -0.2
+      idle: -1.5
+      air_time: 1.0
+him:
+  history_length: 6
+  latent_dim: 16
+  encoder_hidden:
+  - 128
+  - 64
+  target_hidden:
+  - 128
+  - 64
+  temperature: 3.0
+  sinkhorn_epsilon: 0.05
+  sinkhorn_iterations: 3
+  max_grad_norm: 10.0
+  velocity_weight: 1.0
+  swap_weight: 1.0
+ppo:
+  actor_hidden:
+  - 512
+  - 256
+  - 128
+  critic_hidden:
+  - 512
+  - 256
+  - 128
+  learning_rate: 0.001
+  min_lr: 1.0e-05
+  max_lr: 0.01
+  gamma: 0.99
+  lam: 0.95
+  clip_param: 0.2
+  entropy_coef: 0.01
+  desired_kl: 0.01
+  epochs: 5
+  num_mini_batches: 4
+control:
+  dt: 0.005
+  decimation: 4
+  kp: 50.0
+  kd: 1.2
+  torque_limit: 30.0
+  action_scale: 0.5
+  action_clip: 5.0
+  cmd_scale:
+  - 2.0
+  - 2.0
+  - 0.25
+  gyro_scale: 0.25
+  dq_scale: 0.05
+task:
+  episode_s: 20.0
+  vx:
+  - -1.0
+  - 1.0
+  vy:
+  - -0.5
+  - 0.5
+  wz:
+  - -1.0
+  - 1.0
+  standing_probability: 0.2
+  tilt_limit: 0.5
+  contact_threshold: 1.0
+  min_speed: 0.1
+  promotion_ratio: 0.5
+  demotion_ratio: 0.5
+terrain:
+  levels: 10
+  columns: 10
+  proportions:
+  - 0.2
+  - 0.2
+  - 0.2
+  - 0.2
+  - 0.1
+  - 0.1
+  rough_height:
+  - 0.01
+  - 0.06
+  box_height:
+  - 0.03
+  - 0.12
+  box_width: 0.45
+  stair_height:
+  - 0.03
+  - 0.15
+  stair_width: 0.15
+  slope:
+  - 0.0
+  - 0.4
+randomization:
+  delay_steps:
+  - 0
+  - 2
+  static_friction:
+  - 0.5
+  - 1.4
+  dynamic_friction:
+  - 0.4
+  - 1.0
+  restitution:
+  - 0.0
+  - 0.0
+  kp_factor:
+  - 0.9
+  - 1.1
+  kd_factor:
+  - 0.9
+  - 1.1
+  joint_friction:
+  - 0.0
+  - 0.05
+  reset_xy:
+  - -0.1
+  - 0.1
+  reset_yaw:
+  - -3.14
+  - 3.14
+  joint_position:
+  - -0.2
+  - 0.2
+  joint_velocity:
+  - -0.1
+  - 0.1
+  push_interval_s:
+  - 10.0
+  - 15.0
+  push_velocity:
+  - -0.5
+  - 0.5
+  force_period: 8
+  force_n: 30.0

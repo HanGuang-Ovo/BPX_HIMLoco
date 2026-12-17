@@ -1,14 +1,9 @@
 """训练和 MuJoCo 共用的接口。修改顺序、尺度或控制参数后须重新训练。"""
-from pathlib import Path
+from .paths import ASSETS_DIR as ASSETS
+from .runtime.joints import DEFAULT, JOINTS, KINDS, LEGS
 
-ASSETS = Path(__file__).resolve().parents[2] / "assets"
-LEGS = ("fl", "fr", "hl", "hr")
-KINDS = ("hip_roll", "hip_pitch", "knee")
-# 模型文件按腿排列，策略按关节类型排列。两端都必须显式按名字查找。
-JOINTS = tuple(f"{leg}_{kind}_joint" for kind in KINDS for leg in LEGS)
-DEFAULT = (0.0,) * 4 + (0.7,) * 4 + (-1.4,) * 4
 # 以下控制值及历史长度仅供没有元数据的旧版文件和独立模型预览使用。
-# 新训练请直接修改 configs/himloco.yaml。
+# 新训练请直接修改 tasks/rough_env_cfg.py。
 KP, KD, LIMIT = 50.0, 1.2, 30.0
 DT, DECIMATION = 0.005, 4
 ACTION_SCALE, ACTION_CLIP = 0.5, 5.0
@@ -22,7 +17,7 @@ FORMAT = "BPX-HIM-v1-cmd-gyro-gravity-q-dq-action-newest-first"
 
 
 def deployment(config):
-    """只把部署需要的参数写入 ONNX。MuJoCo 无需安装 PyYAML。"""
+    """只把部署需要的参数写入 ONNX。MuJoCo 直接读取模型元数据。"""
     return {
         "history_length": config["him"]["history_length"],
         "control": config["control"],

@@ -1,7 +1,7 @@
 """官方向量环境包装器负责动作限幅和 done。额外适配 HIM 的时间序列。"""
 from isaaclab_rl.rsl_rl import RslRlVecEnvWrapper
 
-from ..algorithms.history import push
+from .agents.history import push
 from ..contract import FRAME
 
 

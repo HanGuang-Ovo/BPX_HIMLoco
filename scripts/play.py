@@ -3,8 +3,8 @@
 
 def rollout(env, app, state, settings, steps):
     import torch
-    from bpx_himloco.algorithms.parameters import policy_parameters
-    from bpx_himloco.modules.actor_critic import HIMActorCritic
+    from bpx_himloco.tasks.agents.parameters import policy_parameters
+    from bpx_himloco.tasks.agents.him_actor_critic import HIMActorCritic
 
     policy = HIMActorCritic(settings, **policy_parameters(settings)).to(env.device).eval()
     policy.load_state_dict(state["model"])

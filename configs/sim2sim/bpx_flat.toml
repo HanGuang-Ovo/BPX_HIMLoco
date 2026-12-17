@@ -1,0 +1,95 @@
+# 在工程根目录运行 python scripts/sim2sim.py，默认读取本文件。
+# 物理步长、策略分频、动作缩放和观测历史随 ONNX 加载。行走 PD 可在 [policy_pd] 覆盖。
+[paths]
+# 相对路径以 BPX_HIMLoco 工程根目录为起点，也可使用绝对路径。
+# 平地对照策略。原策略可用 --policy outputs/20261215-160655/model_3600.onnx 复测。
+policy = "outputs/20261216-134259/model_2900.onnx"
+mjcf = "assets/robots/bpx/mjcf/bpx.xml"
+
+[simulation]
+duration = 3600.0        # 仿真秒数，包含趴姿等待时间
+viewer = true            # 打开 MuJoCo 窗口
+realtime = true          # 按真实时间运行
+verify = false           # 打开后需在模型旁保留同名 .npz 对照文件
+direct_policy = false    # true 从站姿直接执行固定指令，跳过起身和手柄
+auto_init = false        # 手柄模式按 RB 起身，true 则自动起身
+
+[terrain]
+# flat 平地，rough 起伏，boxes 方块，stairs 上楼，downstairs 下楼，slope 上坡，downhill 下坡
+kind = "flat"
+difficulty = 0.3         # 0 到 1，平地忽略
+seed = 42
+
+[command]
+# 关闭手柄后使用的固定速度指令
+linear_x = 0.5           # 前进速度，m/s
+linear_y = 0.0           # 左移速度，m/s
+angular_z = 0.0          # 左转角速度，rad/s
+
+[gamepad]
+enabled = true           # false 使用上方固定指令并自动起身
+# 多手柄时二选一。运行 python scripts/sim2sim.py --list-gamepads 查询
+# index = 0
+# device = "/dev/input/event12"
+deadman = false          # true 时按住 LB 才接受非零速度
+deadzone = 0.1
+max_vx = 1.0             # m/s
+max_vy = 0.5             # m/s
+max_wz = 1.0             # rad/s
+# Linux ABS 轴编号和方向。方向可选 -1 或 1
+vx_axis = 1              # 左摇杆上下
+vy_axis = 0              # 左摇杆左右
+wz_axis = 3              # 右摇杆左右
+vx_sign = -1
+vy_sign = -1
+wz_sign = -1
+
+[policy_pd]
+# 仅用于策略接管后的站立、行走和直接策略模式，12 个关节共用。
+override = false       # 改为 true 启用下方参数，false 沿用 ONNX
+kp = 50.0              # 位置增益，N·m/rad
+kd = 1.2               # 阻尼增益，N·m·s/rad
+torque_limit = 30.0    # 单关节力矩上限，N·m，不超过 ONNX 限值
+
+[init_controller]
+# 仅用于趴姿起身，深度从髋关节量到足端连杆原点，单位 m
+duration = 4.0
+support_duration = 1.0
+support_depth = 0.19
+standing_depth = 0.38
+stiffness = 80.0
+damping = 2.0
+torque_limit = 30.0
+joint_speed_limit = 2.0
+tracking_error_limit = 0.35
+
+[supervisor]
+# 速度归一化和变化率上限，顺序为 vx、vy、wz
+command_scale = [1.0, 0.5, 1.0]
+command_slew_rate = [1.5, 1.0, 2.0]
+# 进入和退出行走的阈值及延迟，时间单位 s
+walk_enter_threshold = 0.12
+walk_exit_threshold = 0.05
+walk_enter_delay = 0.15
+walk_exit_delay = 0.30
+minimum_walk_time = 0.30
+stop_linear_speed = 0.05
+stop_angular_speed = 0.10
+stand_confirm_time = 0.20
+stopping_timeout = 1.50
+# 初始状态判断与站稳确认
+fall_base_height = 0.20
+fall_tilt = 0.70
+init_base_height = 0.36
+init_tilt = 0.25
+init_confirm_time = 0.50
+action_blend_duration = 0.30
+
+[visualization]
+# --no-viewer 同时关闭配置中的曲线，可用命令行单独开启。
+overlay = true
+follow_camera = true
+torque_plot = true      # 12 关节的实际执行器力矩，虚线 ±28 N·m
+torque_window = 10.0    # 滚动显示秒数，1–30
+velocity_plot = false   # 机体系 vx、vy、wz 与有效速度指令对比
+velocity_window = 10.0

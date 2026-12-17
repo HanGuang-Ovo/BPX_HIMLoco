@@ -1,0 +1,12 @@
+# 本机 Isaac Lab 2.2.1 + Isaac Sim 5.0 的已验证组合。供环境检查使用。
+# isaaclab_extension 是 Python 扩展包版本，与 Isaac Lab 仓库版本不同。
+python = "3.11"
+isaaclab = "2.2.1"
+isaacsim = "5.0.0"
+isaaclab_extension = "0.45.9"
+warp = "1.8.1"
+torch = "2.7.0+cu128"
+numpy = "1.26.0"
+gymnasium = "1.2.0"
+rsl_rl = "2.3.3"
+onnx = "1.22.0"

@@ -1,0 +1,2 @@
+# 仅在需要独立的 .training-deps 时安装，见 docs/TRAINING.md。
+warp-lang==1.8.1

@@ -1,0 +1,238 @@
+算法方案 paper，奖励方案 paper，原型数 16，隐变量 16 维，历史 6 帧
+[INFO][AppLauncher]: Using device: cuda:0
+[INFO][AppLauncher]: Loading experience file: /home/hanguang/IsaacLab-2.2.1/apps/isaaclab.python.headless.kit
+Loading user config located at: '/home/hanguang/Isaac_Sim/kit/data/Kit/Isaac-Sim/5.0/user.config.json'
+[Info] [carb] Logging to file: /home/hanguang/Isaac_Sim/kit/logs/Kit/Isaac-Sim/5.0/kit_20261215_012213.log
+2026-12-14T17:22:13Z [356ms] [Warning] [omni.usd_config.extension] Enable omni.materialx.libs extension to use MaterialX
+2026-12-14T17:22:13Z [682ms] [Warning] [omni.isaac.dynamic_control] omni.isaac.dynamic_control is deprecated as of Isaac Sim 4.5. No action is needed from end-users.
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 580.178.04    | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA GeForce RTX 4060 Laptop.. | Yes: 0 |     | 8188    MB | 10de      | 0          |
+|     |                                  |        |     |            | 28e0      | 080ae3ee.. |
+|     |                                  |        |     |            | 1         |            |
+|=============================================================================================|
+| OS: 22.04.5 LTS (Jammy Jellyfish) ubuntu, Version: 22.04.5, Kernel: 6.8.0-149-generic
+| XServer Vendor: The X.Org Foundation, XServer Version: 12101004 (1.21.1.4)
+| Processor: AMD Ryzen 9 7945HX with Radeon Graphics
+| Cores: 16 | Logical Cores: 32
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 15663 | Free Memory: 7689
+| Total Page/Swap (MB): 32767 | Free Page/Swap: 31419
+|---------------------------------------------------------------------------------------------|
+2026-12-14T17:22:18Z [5,336ms] [Warning] [gpu.foundation.plugin] CPU performance profile is set to powersave. This profile sets the CPU to the lowest frequency reducing performance.
+2026-12-14T17:22:18Z [5,340ms] [Warning] [gpu.foundation.plugin] IOMMU is enabled.
+Setting seed: 42
+[INFO]: Base environment:
+	Environment device    : cuda:0
+	Environment seed      : 42
+	Physics step-size     : 0.005
+	Rendering step-size   : 0.02
+	Environment step-size : 0.02
+[INFO] Generating terrains based on curriculum took : 1.129590 seconds
+[INFO]: Time taken for scene creation : 1.794922 seconds
+[INFO]: Scene manager:  <class InteractiveScene>
+	Number of environments: 24
+	Environment spacing   : 2.5
+	Source prim name      : /World/envs/env_0
+	Global prim paths     : ['/World/ground']
+	Replicate physics     : True
+[INFO]: Starting the simulation. This may take a few seconds. Please wait...
+[INFO]: Time taken for simulation start : 0.997421 seconds
+[INFO] Command Manager:  <CommandManager> contains 1 active terms.
++------------------------------------------------+
+|              Active Command Terms              |
++-------+---------------+------------------------+
+| Index | Name          |          Type          |
++-------+---------------+------------------------+
+|   0   | base_velocity | UniformVelocityCommand |
++-------+---------------+------------------------+
+
+[INFO] Event Manager:  <EventManager> contains 3 active terms.
++--------------------------------------+
+| Active Event Terms in Mode: 'startup' |
++----------+---------------------------+
+|  Index   | Name                      |
++----------+---------------------------+
+|    0     | physics_material          |
+|    1     | actuator_gains            |
+|    2     | joint_friction            |
++----------+---------------------------+
++-------------------------------------+
+| Active Event Terms in Mode: 'reset' |
++---------+---------------------------+
+|  Index  | Name                      |
++---------+---------------------------+
+|    0    | reset_base                |
+|    1    | reset_robot_joints        |
++---------+---------------------------+
++----------------------------------------------+
+|    Active Event Terms in Mode: 'interval'    |
++-------+------------+-------------------------+
+| Index | Name       | Interval time range (s) |
++-------+------------+-------------------------+
+|   0   | push_robot |       (10.0, 15.0)      |
+|   1   | external   |       (0.02, 0.02)      |
++-------+------------+-------------------------+
+
+[INFO] Recorder Manager:  <RecorderManager> contains 0 active terms.
++---------------------+
+| Active Recorder Terms |
++-----------+---------+
+|   Index   | Name    |
++-----------+---------+
++-----------+---------+
+
+[INFO] Action Manager:  <ActionManager> contains 1 active terms.
++------------------------------------+
+|  Active Action Terms (shape: 12)   |
++--------+-------------+-------------+
+| Index  | Name        |   Dimension |
++--------+-------------+-------------+
+|   0    | joint_pos   |          12 |
++--------+-------------+-------------+
+
+[INFO] Observation Manager: <ObservationManager> contains 2 groups.
++----------------------------------------------------+
+| Active Observation Terms in Group: 'policy' (shape: (45,)) |
++--------------+----------------------+--------------+
+|    Index     | Name                 |    Shape     |
++--------------+----------------------+--------------+
+|      0       | cmd                  |     (3,)     |
+|      1       | gyro                 |     (3,)     |
+|      2       | gravity              |     (3,)     |
+|      3       | q                    |    (12,)     |
+|      4       | dq                   |    (12,)     |
+|      5       | previous             |    (12,)     |
++--------------+----------------------+--------------+
++-----------------------------------------------------+
+| Active Observation Terms in Group: 'critic' (shape: (238,)) |
++--------------+---------------------+----------------+
+|    Index     | Name                |     Shape      |
++--------------+---------------------+----------------+
+|      0       | cmd                 |      (3,)      |
+|      1       | gyro                |      (3,)      |
+|      2       | gravity             |      (3,)      |
+|      3       | q                   |     (12,)      |
+|      4       | dq                  |     (12,)      |
+|      5       | previous            |     (12,)      |
+|      6       | velocity            |      (3,)      |
+|      7       | force               |      (3,)      |
+|      8       | heights             |     (187,)     |
++--------------+---------------------+----------------+
+
+[INFO] Termination Manager:  <TerminationManager> contains 3 active terms.
++-----------------------------+
+|   Active Termination Terms  |
++-------+----------+----------+
+| Index | Name     | Time Out |
++-------+----------+----------+
+|   0   | timeout  |   True   |
+|   1   | body_hit |  False   |
+|   2   | fallen   |  False   |
++-------+----------+----------+
+
+[INFO] Reward Manager:  <RewardManager> contains 11 active terms.
++---------------------------------+
+|       Active Reward Terms       |
++-------+--------------+----------+
+| Index | Name         |   Weight |
++-------+--------------+----------+
+|   0   | linear       |      1.0 |
+|   1   | yaw          |      0.5 |
+|   2   | vertical     |     -2.0 |
+|   3   | wobble       |    -0.05 |
+|   4   | tilt         |     -0.2 |
+|   5   | acceleration | -2.5e-07 |
+|   6   | power        |   -2e-05 |
+|   7   | height       |     -1.0 |
+|   8   | clearance    |    -0.01 |
+|   9   | action_rate  |    -0.01 |
+|   10  | smoothness   |    -0.01 |
++-------+--------------+----------+
+
+[INFO] Curriculum Manager:  <CurriculumManager> contains 1 active terms.
++------------------------+
+| Active Curriculum Terms |
++----------+-------------+
+|  Index   | Name        |
++----------+-------------+
+|    0     | terrain     |
++----------+-------------+
+
+[INFO]: Completed setting up the environment...
+实验目录 /home/hanguang/BPX_HIMLoco/outputs/rsl_test
+Actor MLP: Sequential(
+  (0): Linear(in_features=64, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=128, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=128, out_features=12, bias=True)
+)
+Critic MLP: Sequential(
+  (0): Linear(in_features=238, out_features=512, bias=True)
+  (1): ELU(alpha=1.0)
+  (2): Linear(in_features=512, out_features=256, bias=True)
+  (3): ELU(alpha=1.0)
+  (4): Linear(in_features=256, out_features=128, bias=True)
+  (5): ELU(alpha=1.0)
+  (6): Linear(in_features=128, out_features=1, bias=True)
+)
+################################################################################
+                        [1m Learning iteration 1/2 [0m                        
+
+                       Computation: 231 steps/s (collection: 2.276s, learning 0.215s)
+             Mean action noise std: 0.45
+                    value_function: 0.1228
+                         surrogate: 0.0544
+                           entropy: 7.4499
+                      velocity_mse: 0.2282
+                              swap: 2.7369
+--------------------------------------------------------------------------------
+                   Total timesteps: 576
+                    Iteration time: 2.49s
+                      Time elapsed: 00:00:02
+                               ETA: 00:00:04
+
+################################################################################
+                        [1m Learning iteration 2/2 [0m                        
+
+                       Computation: 205 steps/s (collection: 2.689s, learning 0.108s)
+             Mean action noise std: 0.45
+          Mean value_function loss: 0.0362
+               Mean surrogate loss: -0.0301
+                 Mean entropy loss: 7.4513
+            Mean velocity_mse loss: 0.2570
+                    Mean swap loss: 2.7260
+                       Mean reward: 0.06
+               Mean episode length: 44.67
+             Episode_Reward/linear: 0.0244
+                Episode_Reward/yaw: 0.0050
+           Episode_Reward/vertical: -0.0098
+             Episode_Reward/wobble: -0.0275
+               Episode_Reward/tilt: -0.0007
+       Episode_Reward/acceleration: -0.0154
+              Episode_Reward/power: -0.0003
+             Episode_Reward/height: -0.0002
+          Episode_Reward/clearance: -0.0000
+        Episode_Reward/action_rate: -0.0022
+         Episode_Reward/smoothness: -0.0065
+                Curriculum/terrain: 0.0000
+Metrics/base_velocity/error_vel_xy: 0.0176
+Metrics/base_velocity/error_vel_yaw: 0.0518
+       Episode_Termination/timeout: 0.0000
+      Episode_Termination/body_hit: 0.0000
+        Episode_Termination/fallen: 0.0833
+--------------------------------------------------------------------------------
+                   Total timesteps: 1152
+                    Iteration time: 2.80s
+                      Time elapsed: 00:00:05
+                               ETA: 00:00:02
+

@@ -9,8 +9,12 @@ description = "BPX HIMLoco for Isaac Lab and RSL-RL"
 requires-python = ">=3.11"
 
 [project.optional-dependencies]
-train = ["rsl-rl-lib==2.3.3", "PyYAML", "tensorboard", "onnx"]
+train = ["rsl-rl-lib==2.3.3", "gymnasium", "tensorboard", "onnx"]
 deploy = ["numpy", "mujoco", "onnxruntime"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

@@ -1,0 +1,178 @@
+control:
+  action_clip: 5.0
+  action_scale: 0.4
+  cmd_scale:
+  - 2.0
+  - 2.0
+  - 0.25
+  decimation: 4
+  dq_scale: 0.05
+  dt: 0.005
+  gyro_scale: 0.25
+  kd: 1.2
+  kp: 45.0
+  torque_limit: 30.0
+him:
+  encoder_hidden:
+  - 128
+  - 64
+  history_length: 4
+  latent_dim: 12
+  max_grad_norm: 10.0
+  sinkhorn_epsilon: 0.05
+  sinkhorn_iterations: 3
+  swap_weight: 1.0
+  target_hidden:
+  - 128
+  - 64
+  temperature: 3.0
+  velocity_weight: 1.0
+ppo:
+  actor_hidden:
+  - 512
+  - 256
+  - 128
+  clip_param: 0.2
+  critic_hidden:
+  - 512
+  - 256
+  - 128
+  desired_kl: 0.01
+  entropy_coef: 0.01
+  epochs: 5
+  gamma: 0.99
+  lam: 0.95
+  learning_rate: 0.001
+  max_lr: 0.01
+  min_lr: 1.0e-05
+  num_mini_batches: 4
+profiles:
+  bpx:
+    air_time_s: 0.3
+    init_noise_std: 1.0
+    linear_std: 0.4
+    max_grad_norm: 1.0
+    num_prototypes: 32
+    rewards:
+      acceleration: -2.5e-07
+      action_rate: -0.01
+      air_time: 1.0
+      effort: -0.0001
+      idle: -1.5
+      limits: -0.2
+      linear: 2.0
+      tilt: -0.75
+      vertical: -2.0
+      wobble: -0.05
+      yaw: 1.5
+    yaw_std: 0.4
+  paper:
+    foot_height: -0.32
+    init_noise_std: 0.45
+    linear_std: 0.5
+    max_grad_norm: 10.0
+    num_prototypes: 64
+    rewards:
+      acceleration: -2.5e-07
+      action_rate: -0.01
+      clearance: -0.01
+      height: -1.0
+      linear: 1.23
+      power: -2.0e-05
+      smoothness: -0.01
+      tilt: -0.2
+      vertical: -2.0
+      wobble: -0.05
+      yaw: 0.5
+    target_height: 0.42
+    yaw_std: 0.5
+randomization:
+  delay_steps:
+  - 0
+  - 2
+  dynamic_friction:
+  - 0.4
+  - 1.0
+  force_n: 30.0
+  force_period: 8
+  joint_friction:
+  - 0.0
+  - 0.05
+  joint_position:
+  - -0.2
+  - 0.2
+  joint_velocity:
+  - -0.1
+  - 0.1
+  kd_factor:
+  - 0.9
+  - 1.1
+  kp_factor:
+  - 0.9
+  - 1.1
+  push_interval_s:
+  - 10.0
+  - 15.0
+  push_velocity:
+  - -0.5
+  - 0.5
+  reset_xy:
+  - -0.1
+  - 0.1
+  reset_yaw:
+  - -3.14
+  - 3.14
+  restitution:
+  - 0.0
+  - 0.0
+  static_friction:
+  - 0.5
+  - 1.4
+task:
+  contact_threshold: 1.0
+  demotion_ratio: 0.5
+  episode_s: 20.0
+  min_speed: 0.1
+  promotion_ratio: 0.5
+  standing_probability: 0.2
+  tilt_limit: 0.5
+  vx:
+  - -1.0
+  - 1.0
+  vy:
+  - -0.5
+  - 0.5
+  wz:
+  - -1.0
+  - 1.0
+terrain:
+  box_height:
+  - 0.03
+  - 0.12
+  box_width: 0.45
+  columns: 10
+  levels: 3
+  proportions:
+  - 0.2
+  - 0.2
+  - 0.2
+  - 0.2
+  - 0.1
+  - 0.1
+  rough_height:
+  - 0.01
+  - 0.06
+  slope:
+  - 0.0
+  - 0.4
+  stair_height:
+  - 0.03
+  - 0.15
+  stair_width: 0.15
+training:
+  iterations: 1
+  num_envs: 20
+  profile: paper
+  save_every: 100
+  seed: 42
+  steps: 8

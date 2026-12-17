@@ -1,0 +1,153 @@
+# BPX 盲走训练参数。新实验默认读取本文件，命令行同名参数优先。
+# 想单独研究原型数？只改 profiles.paper.num_prototypes，保留 profile: paper。
+training:
+  profile: paper             # 算法方案，决定 HIM 监督标签、损失归约及下方 profiles 参数
+  reward_profile: auto       # auto 跟随 profile。改成 paper 或 bpx 可单独固定奖励方案
+  num_envs: 2048             # 并行机器人数量
+  steps: 24                  # 每轮每台采样的策略步数
+  iterations: 3000           # 本次新增轮次，续训时同样按新增轮次计算
+  save_every: 50             # 保存间隔，最后一轮始终保存
+  seed: 42
+
+# 算法预设。共用的网络和优化参数见下方 him、ppo。
+profiles:
+  paper:
+    num_prototypes: 16       # 原型数量 K，可单独改成 32、64 等
+    init_noise_std: 0.45     # 初始高斯动作标准差
+    max_grad_norm: 10.0      # PPO 梯度范数上限，HIM 另见 him.max_grad_norm
+  bpx:
+    num_prototypes: 32
+    init_noise_std: 1.0
+    max_grad_norm: 1.0
+
+# 两套奖励使用同样的 15 个字段，顺序与 src/bpx_himloco/tasks/mdp/rewards.py 对应。
+# 权重为 0 时不注册该项，非零时由 Isaac Lab 乘以策略步长。无需删键或改 Python。
+rewards:
+  paper:
+    only_positive_rewards: false  # false 保留每步总奖励的负值，true 将负值截为 0。分项照常计入
+    linear_std: 0.5          # 平面速度跟踪核宽度，越小对偏差越敏感
+    yaw_std: 0.5             # 偏航角速度跟踪核宽度
+    target_height: 0.42      # height 的目标机身离地高度，m
+    foot_height: -0.32       # clearance 的目标摆动足高度，相对机身，m
+    air_time_s: 0.3          # air_time 的滞空基准，s。该项默认关闭
+    weights:
+      linear: 1.0            # 跟踪平面速度
+      yaw: 0.5               # 跟踪偏航角速度
+      vertical: -2.0         # 垂直速度
+      wobble: -0.05          # 横滚和俯仰角速度
+      tilt: -0.2             # 机身倾斜
+      effort: 0.0            # 力矩平方
+      acceleration: -2.5e-7  # 关节加速度
+      power: -2.0e-5         # 机械功率绝对值之和
+      height: -1.0           # 机身高度偏差
+      clearance: -0.05       # 足端净空偏差
+      action_rate: -0.02     # 相邻动作差
+      smoothness: -0.01      # 动作二阶差分
+      limits: 0.0            # 关节越限
+      idle: 0.0              # 站立姿态偏差
+      air_time: 0.1          # 运动时在落脚瞬间结算滞空奖励
+  bpx:
+    only_positive_rewards: false   # 每步总奖励最低为 0，改为 false 可保留负值
+    linear_std: 0.4
+    yaw_std: 0.4
+    target_height: 0.42      # height 默认关闭
+    foot_height: -0.32       # clearance 默认关闭
+    air_time_s: 0.3
+    weights:
+      linear: 2.0
+      yaw: 1.5
+      vertical: -2.0
+      wobble: -0.05
+      tilt: -0.75
+      effort: -1.0e-4
+      acceleration: -2.5e-7
+      power: 0.0
+      height: 0.0
+      clearance: 0.0
+      action_rate: -0.01
+      smoothness: 0.0
+      limits: -0.2
+      idle: -1.5
+      air_time: 1.0
+
+him:
+  history_length: 6          # 帧数 H。输入维度自动计算为 45 × H
+  latent_dim: 16             # 每个原型和隐向量的维度，与原型数量 K 独立
+  encoder_hidden: [128, 64]  # 只填写隐藏层宽度，输入输出尺寸自动计算
+  target_hidden: [128, 64]
+  temperature: 3.0           # 预测概率的 softmax 温度
+  sinkhorn_epsilon: 0.05     # 软标签分配的平滑程度
+  sinkhorn_iterations: 3
+  max_grad_norm: 10.0
+  velocity_weight: 1.0       # 速度 MSE 系数
+  swap_weight: 1.0           # 交换损失系数
+
+ppo:
+  actor_hidden: [512, 256, 128]
+  critic_hidden: [512, 256, 128]
+  learning_rate: 0.001       # 两个独立 Adam 共用初始值和 KL 调度
+  min_lr: 1.0e-5
+  max_lr: 0.01
+  gamma: 0.99                # 折扣因子
+  lam: 0.95                  # GAE 系数
+  clip_param: 0.2            # 策略概率比和价值裁剪范围
+  entropy_coef: 0.01         # 熵奖励
+  desired_kl: 0.01           # 目标 KL 散度
+  epochs: 5                  # 每轮对采样数据的遍历次数
+  num_mini_batches: 4        # 每次遍历分几批
+
+# 训练和 MuJoCo 共用。导出时写入 ONNX，无需在另一侧重复修改。
+control:
+  dt: 0.005                  # 物理步长，秒
+  decimation: 4              # 每多少物理步更新一次动作
+  kp: 50.0
+  kd: 1.2
+  torque_limit: 30.0         # N·m，受 BPX 模型电机上限约束
+  action_scale: 0.5          # 目标角 = 默认角 + 缩放系数 × 限幅后动作
+  action_clip: 5.0
+  cmd_scale: [2.0, 2.0, 0.25]
+  gyro_scale: 0.25
+  dq_scale: 0.05
+
+task:
+  episode_s: 20.0            # 每回合采样一次指令
+  vx: [-1.0, 1.0]            # 前后、左右速度 m/s，偏航角速度 rad/s
+  vy: [-0.5, 0.5]
+  wz: [-1.0, 1.0]
+  standing_probability: 0.2
+  tilt_limit: 0.5            # 终止倾角，rad
+  contact_threshold: 1.0     # 躯干触地阈值，N
+  min_speed: 0.1             # 判断平移指令是否参与地形课程的门限，m/s
+  promotion_ratio: 0.5       # 升级所需的沿指令有效行程，相对于地块边长
+  demotion_ratio: 0.5        # 有效行程不足指令期望路程的该比例时降级
+  max_xy_error: 0.25         # 升级允许的回合平均平面速度误差模长，m/s
+  max_yaw_error: 0.30        # 升级允许的回合平均偏航角速度绝对误差，rad/s
+
+terrain:
+  levels: 10                 # 难度行数，初始第 0 行
+  columns: 10                # 地形列数，决定各类占比的分辨率
+  # 顺序为随机起伏、方块、正反台阶、正反坡。比例之和应为 1。
+  proportions: [0.2, 0.2, 0.2, 0.2, 0.1, 0.1]
+  rough_height: [0.01, 0.06] # 以下长度单位均为 m
+  box_height: [0.03, 0.12]
+  box_width: 0.45
+  stair_height: [0.03, 0.15]
+  stair_width: 0.15
+  slope: [0.0, 0.4]          # 高度变化 / 水平距离
+
+randomization:
+  delay_steps: [0, 2]        # 执行器延迟，单位为物理步
+  static_friction: [0.5, 1.4]
+  dynamic_friction: [0.4, 1.0]
+  restitution: [0.0, 0.0]
+  kp_factor: [0.9, 1.1]      # 乘以 control 中的名义增益
+  kd_factor: [0.9, 1.1]
+  joint_friction: [0.0, 0.05]
+  reset_xy: [-0.1, 0.1]
+  reset_yaw: [-3.14, 3.14]
+  joint_position: [-0.2, 0.2]
+  joint_velocity: [-0.1, 0.1]
+  push_interval_s: [10.0, 15.0]
+  push_velocity: [-0.5, 0.5]
+  force_period: 8            # 每隔多少策略步，施加一次持续 1 步的外力
+  force_n: 30.0              # 三轴分别在 ±该数值内采样
